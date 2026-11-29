@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { allRecords, deleteRecord, MEDIA_CONDITIONS, onListChange, putRecords, SLEEVE_CONDITIONS, updateRecord, type SavedRecord } from '../lib/store'
+import { SearchIcon } from '../components/Icons'
 import { backupName, csvName, parseBackup, shareFile, toBackup, toCsv } from '../lib/exportList'
 
 type Load = { state: 'loading' } | { state: 'ok'; records: SavedRecord[] } | { state: 'error' }
@@ -69,20 +70,21 @@ export default function ListScreen() {
       )}
       {records.length > 0 && (
         <>
-          <div className="field-grid list-tools">
-            <label className="field">
-              <span>{f ? `${shown.length} von ${records.length} Platten` : records.length === 1 ? '1 Platte' : `${records.length} Platten`}</span>
-              <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Suchen …"
-                autoCorrect="off" autoCapitalize="off" spellCheck={false} type="search" />
+          <div className="list-tools">
+            <label className="searchfield">
+              <SearchIcon />
+              <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Suchen" aria-label="Liste durchsuchen"
+                autoCorrect="off" autoCapitalize="off" spellCheck={false} type="search" enterKeyHint="search" />
             </label>
-            <label className="field">
-              <span>Sortieren</span>
-              <select className="select" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <div className="list-meta">
+              <span>{f ? `${shown.length} von ${records.length} Platten` : records.length === 1 ? '1 Platte' : `${records.length} Platten`}</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sortieren">
                 {(Object.keys(SORTS) as Sort[]).map((s) => <option key={s} value={s}>{SORTS[s].label}</option>)}
               </select>
-            </label>
+            </div>
           </div>
-          <ul className="results">
+          {shown.length === 0 && <p className="muted">Keine Platte passt zu „{filter}“.</p>}
+          <ul className="results" hidden={!shown.length}>
             {shown.map((r) => (
               <li key={r.id}>
                 <RecordCard record={r} open={openId === r.id} onToggle={() => setOpenId(openId === r.id ? null : r.id)} />
@@ -193,7 +195,7 @@ function RecordEditor({ record: r, onDone }: { record: SavedRecord; onDone: () =
       <div className="stack-8">
         <button className="btn primary" onClick={dirty ? save : onDone}>{dirty ? 'Änderungen speichern' : 'Schließen'}</button>
         <a className="btn ghost" href={r.discogsUrl} target="_blank" rel="noreferrer">Auf Discogs öffnen</a>
-        <button className="btn ghost danger" onClick={remove}>Aus Liste löschen</button>
+        <button className="btn danger" onClick={remove}>Aus Liste löschen</button>
       </div>
     </div>
   )

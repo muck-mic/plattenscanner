@@ -8,7 +8,8 @@ import CameraScanner from '../components/CameraScanner'
 import CandidateList from '../components/CandidateList'
 import { ReleaseView, VersionsView } from '../components/ReleaseView'
 import type { MatrixMatch } from '../lib/matrix'
-import { ChevronLeft, SearchIcon } from '../components/Icons'
+import { SearchIcon } from '../components/Icons'
+import NavBar from '../components/NavBar'
 
 interface Props {
   settings: Settings
@@ -174,11 +175,8 @@ export default function ScanScreen({ settings, update, active, goToSettings }: P
     const top = pages.length - 1
     return (
       <>
-      <div className="screen" hidden={pages.length > 0}>
-        <button className="back" onClick={backToScanning}>
-          <ChevronLeft /> {view === 'manual' ? 'Suche' : 'Weiter scannen'}
-        </button>
-        <h1 className="title">Treffer</h1>
+      <div className="screen deep" hidden={pages.length > 0}>
+        <NavBar title="Treffer" backLabel={view === 'manual' ? 'Suche' : 'Scannen'} onBack={backToScanning} />
         {status.recognized && <RecognizedBox rec={status.recognized} onEdit={() => editRecognized(status.recognized!.info)} />}
         <p className="source-chip">{status.source}</p>
         <p className="muted">
@@ -206,7 +204,7 @@ export default function ScanScreen({ settings, update, active, goToSettings }: P
       {pages.map((p, i) => (
         <div key={i} hidden={i !== top}>
           {p.kind === 'release' ? (
-            <ReleaseView settings={settings} update={update} id={p.id} match={p.match} onBack={pop} onOpenVersions={openVersions} />
+            <ReleaseView settings={settings} update={update} id={p.id} backLabel={i === 0 ? 'Treffer' : pages[i - 1].kind === 'versions' ? 'Alle Pressungen' : 'Pressung'} match={p.match} onBack={pop} onOpenVersions={openVersions} />
           ) : (
             <VersionsView
               settings={settings}
@@ -234,9 +232,7 @@ export default function ScanScreen({ settings, update, active, goToSettings }: P
 
   return (
     <div className="screen">
-      <div className="title-row">
-        <h1 className="title">Scannen</h1>
-      </div>
+      <h1 className="title">Scannen</h1>
 
       <div className="segmented" role="group" aria-label="Erkennungsart">
         <button className={view === 'camera' ? 'seg active' : 'seg'} aria-pressed={view === 'camera'} onClick={() => setView('camera')}>Barcode</button>
@@ -287,13 +283,16 @@ export default function ScanScreen({ settings, update, active, goToSettings }: P
 
       {view === 'manual' && (
         <form className="stack-12" onSubmit={onManualSearch}>
-          <div className="field-grid">
+          <div className="group">
             <Field label="Künstler" value={query.artist} onChange={set('artist')} />
             <Field label="Titel" value={query.release_title} onChange={set('release_title')} />
-            <Field label="Kat.-Nr." value={query.catno} onChange={set('catno')} />
+            <Field label="Kat.-Nr." value={query.catno} onChange={set('catno')} placeholder="z. B. SHVL 804" />
             <Field label="Barcode" value={query.barcode} onChange={set('barcode')} inputMode="numeric" />
           </div>
-          <Field label="Oder freie Suche" value={query.q} onChange={set('q')} />
+          <h2 className="group-label">Oder freie Suche</h2>
+          <div className="group">
+            <Field label="Suchbegriff" value={query.q} onChange={set('q')} placeholder="alles, was du weißt" />
+          </div>
           {errorBox}
           <div className="stack-8">
             <button className="btn primary" type="submit" disabled={!hasInput || status.state === 'loading'}>
@@ -314,11 +313,14 @@ function Field(props: {
   value?: string
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
   inputMode?: 'numeric'
+  placeholder?: string
 }) {
   return (
-    <label className="field">
+    <label className="row">
       <span>{props.label}</span>
       <input
+        className="row-input"
+        placeholder={props.placeholder ?? 'optional'}
         value={props.value ?? ''}
         onChange={props.onChange}
         inputMode={props.inputMode}

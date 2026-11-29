@@ -16,6 +16,7 @@ type CamState =
   | { state: 'error'; message: string }
 
 const SCAN_INTERVAL_MS = 120
+const CONSENT_KEY = 'plattenscanner.cameraConsent'
 // The same code must be read this many times in a row before we accept it (guards against misreads).
 const CONFIRMATIONS = 2
 
@@ -45,6 +46,8 @@ export default function CameraScanner({ active, mode, onDetected, onPhoto, photo
   const [torchOn, setTorchOn] = useState(false)
   const [pageVisible, setPageVisible] = useState(document.visibilityState === 'visible')
   const [retry, setRetry] = useState(0)
+  // Ask for the camera only after a short explanation, the first time (Apple's guidance for permissions).
+  const [consented, setConsented] = useState(() => localStorage.getItem(CONSENT_KEY) === '1')
 
   useEffect(() => {
     const onVis = () => setPageVisible(document.visibilityState === 'visible')
@@ -52,7 +55,7 @@ export default function CameraScanner({ active, mode, onDetected, onPhoto, photo
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [])
 
-  const running = active && pageVisible
+  const running = active && pageVisible && consented
 
   useEffect(() => {
     if (!running) return
@@ -104,6 +107,7 @@ export default function CameraScanner({ active, mode, onDetected, onPhoto, photo
         await videoEl.play()
         if (cancelled) return
         setCam({ state: 'running' })
+        localStorage.setItem(CONSENT_KEY, '1')
         loop()
       } catch (err) {
         if (!cancelled) setCam({ state: 'error', message: cameraErrorMessage(err) })
@@ -155,7 +159,16 @@ export default function CameraScanner({ active, mode, onDetected, onPhoto, photo
           <button className="shutter" aria-label="Foto aufnehmen" onClick={takePhoto}><span /></button>
         </>
       )}
-      {cam.state === 'starting' && <p className="camera-status">Kamera startet …</p>}
+      {!consented && (
+        <div className="camera-status">
+          <p>
+            Zum Scannen von Barcodes, Covern und Labels braucht die App die Kamera. iOS fragt dich gleich einmal um Erlaubnis.
+            Die Bilder bleiben auf dem iPhone, außer du lässt ein Foto von Claude erkennen.
+          </p>
+          <button className="btn primary" onClick={() => setConsented(true)}>Kamera einschalten</button>
+        </div>
+      )}
+      {consented && cam.state === 'starting' && <p className="camera-status">Kamera startet …</p>}
       {cam.state === 'error' && (
         <div className="camera-status">
           <p>{cam.message}</p>

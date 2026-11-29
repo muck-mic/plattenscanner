@@ -4,7 +4,7 @@ import { matchLabel, type MatrixMatch } from '../lib/matrix'
 import type { Settings, UpdateSettings } from '../lib/settings'
 import CandidateList from './CandidateList'
 import SavePanel from './SavePanel'
-import { ChevronLeft } from './Icons'
+import NavBar from './NavBar'
 
 type Load<T> = { state: 'loading' } | { state: 'ok'; data: T } | { state: 'error'; message: string }
 
@@ -15,11 +15,12 @@ interface ReleaseProps {
   update: UpdateSettings
   id: number
   match?: MatrixMatch
+  backLabel: string
   onBack: () => void
   onOpenVersions: (masterId: number, artist: string, title: string) => void
 }
 
-export function ReleaseView({ settings, update, id, match, onBack, onOpenVersions }: ReleaseProps) {
+export function ReleaseView({ settings, update, id, match, backLabel, onBack, onOpenVersions }: ReleaseProps) {
   const token = settings.discogsToken
   const [load, setLoad] = useState<Load<ReleaseDetail>>({ state: 'loading' })
 
@@ -35,8 +36,8 @@ export function ReleaseView({ settings, update, id, match, onBack, onOpenVersion
   }, [token, id])
 
   return (
-    <div className="screen">
-      <button className="back" onClick={onBack}><ChevronLeft /> Zurück</button>
+    <div className="screen deep">
+      <NavBar title="Pressung" backLabel={backLabel} onBack={onBack} />
       {load.state === 'loading' && <p className="muted" role="status">Lade Pressung …</p>}
       {load.state === 'error' && <p className="error" role="alert">{load.message}</p>}
       {load.state === 'ok' && (
@@ -73,7 +74,7 @@ function ReleaseBody({ r, match }: { r: ReleaseDetail; match?: MatrixMatch }) {
     <>
       {image && <img className="cover" src={image.uri} alt="" />}
       <div>
-        <h1 className="title small">{r.title}</h1>
+        <h2 className="title small">{r.title}</h2>
         {artist && <p className="result-artist">{artist}</p>}
       </div>
       {badge && <p className={`badge ${badge.tone}`}>{badge.text}</p>}
@@ -180,23 +181,28 @@ export function VersionsView({ settings, update, masterId, artist, title, visibl
   const shown = country ? all.filter((v) => v.country === country) : all
 
   return (
-    <div className="screen">
-      <button className="back" onClick={onBack}><ChevronLeft /> Zurück</button>
+    <div className="screen deep">
+      <NavBar title="Alle Pressungen" backLabel="Pressung" onBack={onBack} />
       <div>
-        <h1 className="title small">Alle Pressungen</h1>
-        <p className="result-artist">{[artist, splitTitle(title).album].filter(Boolean).join(' – ')}</p>
+        <h2 className="title small">{splitTitle(title).album}</h2>
+        {artist && <p className="result-artist">{artist}</p>}
       </div>
       {load.state === 'loading' && <p className="muted" role="status">Lade Pressungen …</p>}
       {load.state === 'error' && <p className="error" role="alert">{load.message}</p>}
       {load.state === 'ok' && (
         <>
-          <label className="field">
-            <span>Land ({shown.length} von {load.data.total} Pressungen{all.length < load.data.total ? `, die ersten ${all.length} geladen` : ''})</span>
-            <select className="select" value={country} onChange={(e) => setCountry(e.target.value)}>
-              <option value="">Alle Länder</option>
-              {countries.map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}
-            </select>
-          </label>
+          <div className="group">
+            <label className="row">
+              <span>Land</span>
+              <select className="row-select" value={country} onChange={(e) => setCountry(e.target.value)}>
+                <option value="">Alle Länder</option>
+                {countries.map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}
+              </select>
+            </label>
+          </div>
+          <p className="hint">
+            {shown.length} von {load.data.total} Vinyl-Pressungen{all.length < load.data.total ? ` (die ersten ${all.length} geladen)` : ''}
+          </p>
           {/* key: a new country filter starts a fresh matrix comparison */}
           <CandidateList key={country} settings={settings} update={update} candidates={shown} visible={visible} onOpen={onOpen} />
         </>

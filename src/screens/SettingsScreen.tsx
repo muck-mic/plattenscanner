@@ -41,6 +41,7 @@ function DiscogsSection({ settings, update }: Props) {
   }
 
   function removeToken() {
+    if (!confirm('Discogs-Token von diesem iPhone entfernen? Suche und Sammlung funktionieren dann erst wieder mit einem neuen Token.')) return
     setToken('')
     update({ discogsToken: '', discogsUsername: '' })
     setCheck({ state: 'idle' })
@@ -65,7 +66,7 @@ function DiscogsSection({ settings, update }: Props) {
         <button className="btn primary" disabled={!token.trim() || check.state === 'checking'} onClick={saveAndCheck}>
           {check.state === 'checking' ? 'Prüfe …' : dirty || !settings.discogsUsername ? 'Speichern & prüfen' : 'Verbindung erneut prüfen'}
         </button>
-        {settings.discogsToken && <button className="btn ghost danger" onClick={removeToken}>Token entfernen</button>}
+        {settings.discogsToken && <button className="btn danger" onClick={removeToken}>Token entfernen</button>}
       </div>
       <p className="hint">
         Das Token erzeugst du auf discogs.com unter Einstellungen → Entwickler → „Generate new token“. Es bleibt nur auf diesem Gerät gespeichert.
@@ -94,6 +95,7 @@ function ClaudeSection({ settings, update }: Props) {
   }
 
   function removeKey() {
+    if (!confirm('Claude-Schlüssel von diesem iPhone entfernen? Die Erkennung per Foto funktioniert dann nicht mehr.')) return
     setKey('')
     update({ anthropicKey: '' })
     setCheck({ state: 'idle' })
@@ -129,7 +131,7 @@ function ClaudeSection({ settings, update }: Props) {
         <button className="btn primary" disabled={!key.trim() || check.state === 'checking'} onClick={saveAndCheck}>
           {check.state === 'checking' ? 'Prüfe …' : dirty ? 'Speichern & prüfen' : 'Schlüssel prüfen'}
         </button>
-        {settings.anthropicKey && <button className="btn ghost danger" onClick={removeKey}>Schlüssel entfernen</button>}
+        {settings.anthropicKey && <button className="btn danger" onClick={removeKey}>Schlüssel entfernen</button>}
       </div>
       <p className="hint">
         Den Schlüssel erzeugst du auf console.anthropic.com unter „API Keys“ (vorher etwas Guthaben aufladen). Er bleibt nur auf diesem Gerät

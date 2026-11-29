@@ -1,10 +1,10 @@
 const base = {
-  width: 22,
-  height: 22,
+  width: 26,
+  height: 26,
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 2,
+  strokeWidth: 1.8,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
   'aria-hidden': true,
@@ -20,7 +20,7 @@ export const GearIcon = () => (
   <svg {...base}><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>
 )
 export const ChevronLeft = () => (
-  <svg {...base} width={20} height={20} strokeWidth={2.2}><path d="m15 18-6-6 6-6" /></svg>
+  <svg {...base} width={24} height={24} strokeWidth={2.4}><path d="m15 19-7-7 7-7" /></svg>
 )
 export const SearchIcon = () => (
   <svg {...base} width={18} height={18}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
