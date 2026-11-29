@@ -279,3 +279,6 @@ a.btn { text-decoration: none; }
   display: flex; flex-direction: column; gap: 6px; align-items: center;
 }
 .camera-placeholder p { margin: 0; }
+
+/* Footer text under grouped sections lines up with the row text, like iOS */
+.screen > .hint, .save-panel > .hint, .screen > .error, .save-panel > .error { padding: 0 16px; }

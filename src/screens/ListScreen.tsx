@@ -122,7 +122,7 @@ export default function ListScreen() {
 
 function RecordCard({ record: r, open, onToggle }: { record: SavedRecord; open: boolean; onToggle: () => void }) {
   return (
-    <div className="result record-card">
+    <div className="record-card">
       <button className="record-head" aria-expanded={open} onClick={onToggle}>
         {r.thumb ? <img className="thumb" src={r.thumb} alt="" loading="lazy" /> : <div className="thumb" aria-hidden="true" />}
         <div className="result-text">
